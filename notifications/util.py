@@ -1,9 +1,6 @@
 import os
 from email.message import EmailMessage
 from dataclasses import dataclass
-from dotenv import load_dotenv
-
-load_dotenv()
 
 @dataclass(frozen=True, eq=True)
 class EmailNotification:
@@ -22,7 +19,7 @@ class EmailNotification:
 
         return msg
 
-def get_ready_email_notification():
+def get_default_email_notification() -> EmailNotification:
     email_sender = os.getenv('EMAIL_SENDER')
     email_receiver = email_sender
 

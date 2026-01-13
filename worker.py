@@ -1,10 +1,11 @@
 import json
+from dataclasses import asdict
 from typing import *
 import pika
-from notifications.util import EmailNotification
+from notifications.util import EmailNotification, get_default_email_notification
 from notifications.NotifierEmail import send
 
-class Worker():
+class Worker:
     def __init__(self, channel, queue_name: str, closure: Callable[[Dict], Any]):
         self.ch = channel
         self.queue_name = queue_name
@@ -33,13 +34,16 @@ def main():
     )
     channel = connection.channel()
 
-    worker = Worker(channel, 'hello', print)
+    def wrapped_send(msg: Dict) -> None:
+        notif = EmailNotification(**msg)
+        send(notif)
+    worker = Worker(channel, 'notifications', wrapped_send)
 
-
+    msg = get_default_email_notification()
     channel.basic_publish(
         exchange='',
-        routing_key='hello',
-        body=(json.dumps({'hi': 'Hello World!'}).encode()),
+        routing_key='notifications',
+        body=(json.dumps(asdict(msg)).encode()),
     )
 
     worker.start()

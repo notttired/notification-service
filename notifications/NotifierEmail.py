@@ -4,7 +4,7 @@ import smtplib
 from unittest.mock import MagicMock, patch
 
 from notifications.EmailManager import check_email_source, login
-from notifications.util import get_ready_email_notification, EmailNotification
+from notifications.util import get_default_email_notification, EmailNotification
 
 logger = logging.getLogger(__name__)
 
@@ -31,11 +31,11 @@ def send(email: EmailNotification) -> bool:
 
 @patch('smtplib.SMTP_SSL', autospec=True)
 def test_send(smtp):
-    msg = get_ready_email_notification()
+    msg = get_default_email_notification()
     send(msg)
 
 def send_email():
-    msg = get_ready_email_notification()
+    msg = get_default_email_notification()
     send(msg)
 
 if __name__ == '__main__':
