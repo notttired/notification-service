@@ -1,3 +1,7 @@
+# OS files
+.DS_Store
+Thumbs.db
+
 # Python-generated files
 __pycache__/
 *.py[oc]
@@ -14,3 +18,8 @@ wheels/
 
 # env
 .env
+
+# Tool specific
+.python-version
+.pytest_cache/
+.uv/
