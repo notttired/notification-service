@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+      - name: worker
+        image: notification-service-full:dev
+        imagePullPolicy: Never
+        command: [ "uv" ]
+        args: [ "run", "python", "worker.py"]
+        env:
+        - name: AMQP_HOST
+          valueFrom:
+            secretKeyRef:
+              name: rabbitmq-config
+              key: AMQP_HOST
+        - name: AMQP_PORT
+          valueFrom:
+            secretKeyRef:
+              name: rabbitmq-config
+              key: AMQP_PORT
+        - name: EMAIL_SENDER
+          valueFrom:
+            secretKeyRef:
+              name: email-information
+              key: EMAIL_SENDER
+        - name: APP_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: email-information
+              key: APP_PASSWORD
+        resources:
+          requests:
+            cpu: "250m"
+            memory: "512Mi"

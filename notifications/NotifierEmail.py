@@ -16,15 +16,15 @@ def send(email: EmailNotification) -> bool:
     context = ssl.create_default_context()
 
     try:
-        print("Connecting to Gmail...")
+        logger.info("Connecting to Gmail...")
         # Using SMTP_SSL on Port 465
         with smtplib.SMTP_SSL('smtp.gmail.com', 465, context=context) as smtp:
             login(smtp, email.source)
-            print("Login successful. Sending email...")
+            logger.info("Login successful. Sending email...")
             smtp.send_message(email.to_email_message())
-            print(f"Success! Test email sent to {email.destination}")
+            logger.info(f"Success! Test email sent to {email.destination}")
     except Exception as e:
-        print(f"Error: {e}")
+        logger.info(f"Error: {e}")
         return False
 
     return True

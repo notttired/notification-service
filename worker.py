@@ -6,6 +6,18 @@ from notifications.util import EmailNotification, get_default_email_notification
 from notifications.NotifierEmail import send
 import os
 
+from dotenv import load_dotenv
+load_dotenv()
+
+import logging
+logger = logging.getLogger(__name__)
+
+amqp_host = os.getenv("AMQP_HOST")
+logger.debug(f"AMQP_HOST {amqp_host}")
+amqp_port = os.getenv("AMQP_PORT")
+logger.debug(f"AMQP_PORT {amqp_port}")
+amqp_port = int(amqp_port)
+
 class Worker:
     def __init__(self, channel, queue_name: str, closure: Callable[[Dict], Any]):
         self.ch = channel
@@ -19,13 +31,15 @@ class Worker:
             queue=self.queue_name,
             on_message_callback=self.handle_message
         )
-        print(f"Worker listening on {self.queue_name}...")
+        logger.info(f"Worker waiting for messages on {self.queue_name}")
         self.ch.start_consuming()
 
     def handle_message(self, ch, method, properties, body):
+        logger.info(f"Received message on queue {self.queue_name}")
         body_string = body.decode()
         data_json = json.loads(body_string)
-        print(data_json)
+        logger.info(data_json)
+        logger.info(f"Calling callback")
         self.callback(data_json)
         ch.basic_ack(delivery_tag=method.delivery_tag)
 
@@ -52,7 +66,7 @@ def test_worker():
 
 def run_worker():
     connection = pika.BlockingConnection(
-        pika.ConnectionParameters(host=aqmp_host, port=aqmp_port)
+        pika.ConnectionParameters(host=amqp_host, port=amqp_port)
     )
     channel = connection.channel()
 
@@ -65,10 +79,10 @@ def run_worker():
     worker.start()
 
 if __name__ == '__main__':
-    from dotenv import load_dotenv
-
-    load_dotenv()
-    aqmp_host = os.getenv("AQMP_HOST")
-    aqmp_port = int(os.getenv("AQMP_PORT"))
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S"
+    )
 
     run_worker()

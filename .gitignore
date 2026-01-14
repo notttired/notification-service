@@ -23,3 +23,6 @@ wheels/
 .python-version
 .pytest_cache/
 .uv/
+
+# k8s
+k8s/secret.yaml
