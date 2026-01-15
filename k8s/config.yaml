@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-settings
+  namespace: default
+data:
+  MODE: "DEV"
+
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-urls
+  namespace: default
+data:
+  GMAIL_HOST: "smtp.gmail.com"
+  GMAIL_PORT: "465"
+  TEST_HOST: mailpit-service
+  TEST_PORT: "1025"

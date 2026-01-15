@@ -18,6 +18,11 @@ spec:
         imagePullPolicy: Never
         command: [ "uv" ]
         args: [ "run", "python", "worker.py"]
+        envFrom:
+          - configMapRef:
+              name: app-settings
+          - configMapRef:
+              name: app-urls
         env:
         - name: AMQP_HOST
           valueFrom:
