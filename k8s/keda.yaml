@@ -1,0 +1,32 @@
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: keda-auth-rabbitmq
+spec:
+  secretTargetRef:
+    - parameter: host
+      name: rabbitmq-config
+      key: AMQP_STRING
+
+---
+
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker-scaler
+spec:
+  scaleTargetRef:
+    name: worker
+  minReplicaCount: 0
+  maxReplicaCount: 20
+  pollingInterval: 15
+  cooldownPeriod:  300
+  triggers:
+  - type: rabbitmq
+    metadata:
+      protocol: amqp
+      queueName: notifications
+      mode: QueueLength
+      value: "10" # Msgs / Pod
+    authenticationRef:
+      name: keda-auth-rabbitmq

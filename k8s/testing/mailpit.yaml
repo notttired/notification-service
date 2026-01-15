@@ -31,3 +31,6 @@ spec:
         image: axllent/mailpit:latest
         ports:
         - containerPort: 1025
+        env:
+          - name: MP_ENABLE_PROMETHEUS
+            value: "true"
