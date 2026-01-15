@@ -26,3 +26,4 @@ wheels/
 
 # k8s
 k8s/secret.yaml
+get_helm.sh
