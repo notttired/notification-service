@@ -2,6 +2,9 @@ import os
 from email.message import EmailMessage
 from dataclasses import dataclass
 
+from dotenv import load_dotenv
+load_dotenv()
+
 @dataclass(frozen=True, eq=True)
 class EmailNotification:
     subject: str
